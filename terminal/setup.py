@@ -11540,7 +11540,7 @@ QWEN4_FAMILIES = {
         "about": "a 35B-A3B mixture-of-experts model (3B active, thinking on or off, reads pictures): three builds, Compact for a 12 to 16 GB card, Balanced for 24 GB, Ultra for 32 GB and more",
         "license": qwen4_family.LICENSE_NOTE,
         "models": {**{b: {"about": qwen4_family.BUILD_ABOUT[b], "ram_gb": int(-(-qwen4_fit.disk_gb(b, "Q4", False, False, False) // 1))} for b in qwen4_family.BUILDS},
-                   # Unsloth's GGUF quants (UD-Q4_K_XL, UD-IQ4_XS, UD-IQ3_XXS): never recommended by the rule; the second file holds the PLE table
+                   # Unsloth's GGUF quants (UD-Q4_K_XL, UD-IQ4_XS, UD-IQ3_XXS, UD-IQ3_S): never recommended by the rule; the second file holds the PLE table
                    **{b: {"about": qwen4_family.BUILD_ABOUT[b], "ram_gb": int(-(-(qwen4_fit.gguf_trunk_bytes(b) + qwen4_fit.gguf_ple_bytes(b)) // 10 ** 9))} for b in qwen4_family.GGUF_BUILDS}},
     }
 }
@@ -12024,7 +12024,7 @@ def qwen4_gguf_metal_mtp(a, prep: Path, folder: Path, own: bool, trunk, extra_di
 
 
 def install_qwen4_gguf(a, family, fam, gpu, hip, amd, cuda_tk, port, adopted, *, model, ctx, tag, folder, own, backend, vram_gib, ram_gib, unified, vision, mtp_mode, effort, loop_on, ple_asked, kv=None):
-    """Steps 2-7 for a GGUF build of Qwen4-35B-A3B (`model`: UD-Q4_K_XL, UD-IQ4_XS or UD-IQ3_XXS, Unsloth's quants, community-supported), run by the same engine of the shape q4_lite: the two shards (shard 2 holds
+    """Steps 2-7 for a GGUF build of Qwen4-35B-A3B (`model`: UD-Q4_K_XL, UD-IQ4_XS, UD-IQ3_XXS, UD-IQ3_S, Unsloth's quants, community-supported), run by the same engine of the shape q4_lite: the two shards (shard 2 holds
     the PLE table, the same file for every quant: no separate PLE download), the picture reader and the MTP drafter when wanted, the trunk view and the pack prepared at install, the engine arguments from
     qwen4_family.gguf_engine_args (the same for every quant)."""
     qwen4_gguf_tool(qwen4_family.GGUF_SPLIT_TOOL, "prepares the " + model + " file for the engine", model)       # before anything is downloaded
