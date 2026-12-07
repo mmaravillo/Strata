@@ -11727,7 +11727,7 @@ def qwen4_gguf_urls(role: str, build: str | None = None) -> list:
             out += [listed] if isinstance(listed, str) else list(listed)
     if model_source() == "modelscope":                 # --source modelscope: ModelScope's copy first (its files are the same bytes: size and SHA-256 are the pinned ones, checked after the download), Hugging Face after it
         out.append(ms_url(qwen4_family.GGUF_REPO, remote))
-    out.append(f"{hf_endpoint()}/{qwen4_family.GGUF_REPO}/resolve/{qwen4_family.GGUF_REVISION or 'main'}/{remote}")      # (HF_ENDPOINT: a mirror chosen on purpose)
+    out.append(f"{hf_endpoint()}/{qwen4_family.GGUF_REPO}/resolve/{qwen4_family.gguf_revision(build) or 'main'}/{remote}")      # (HF_ENDPOINT: a mirror chosen on purpose)
     return out
 
 

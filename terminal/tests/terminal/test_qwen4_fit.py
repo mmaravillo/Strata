@@ -157,6 +157,10 @@ class Rule(unittest.TestCase):
         self.assertEqual(T.recommend(32.0, 64.0, unified=True, gpu_cap_gib=32.0)["build"], "Balanced")
         # Pinned UD-Q4_K_XL revision, byte sizes and SHA-256 hashes in qwen4_family
         self.assertEqual(F.GGUF_REVISION, "85a51187d937d87d799be9a10fa30732ee31432c")
+        self.assertEqual(F.gguf_revision(), F.GGUF_REVISION)                        # the default build: the family pin
+        self.assertEqual(F.gguf_revision("UD-IQ3_S"), "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c")   # its own revision
+        self.assertEqual([F.gguf_revision(b) for b in F.GGUF_BUILDS if b != "UD-IQ3_S"],
+                         [F.GGUF_REVISION] * (len(F.GGUF_BUILDS) - 1))              # every other build: the one pin
         self.assertEqual(F.GGUF_FILES["shard1"][1:], (24_719_106_144, "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8"))
         self.assertEqual(F.GGUF_FILES["shard2"][1:], (11_520_258_240, "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"))
         self.assertEqual(F.GGUF_FILES["mtp"][1:], (2_006_805_984, "397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89"))

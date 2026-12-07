@@ -749,7 +749,8 @@ class GgufBuild(unittest.TestCase):
                 self.assertEqual(len(downloaded), 3)                                                          # shard 1 of this quant, the shared shard 2, the picture reader
                 self.assertTrue(any(u.endswith(f"/{quant}/Qwen4-35B-A3B-{quant}-00001-of-00002.gguf") for u in downloaded), downloaded)
                 self.assertTrue(any(u.endswith("/" + qwen4_family.gguf_remote(quant)["shard2"]) for u in downloaded), downloaded)      # shard 2: one file, fetched once
-                self.assertTrue(all(f"/resolve/{qwen4_family.GGUF_REVISION}/" in u for u in downloaded), downloaded)                              # every file at the one pinned revision
+                self.assertTrue(all(f"/resolve/{qwen4_family.gguf_revision(quant)}/" in u for u in downloaded),
+                            downloaded)                       # every file at the revision that build is pinned to
                 self.assertTrue(any(f"{quant} (Unsloth GGUF)" in s or f"Unsloth's {quant} GGUF" in s for s in says), says)
 
     def test_the_second_quant_finds_the_shared_files_already_there(self):
@@ -758,7 +759,7 @@ class GgufBuild(unittest.TestCase):
             self.assertEqual(qwen4_family.gguf_files(quant)["mmproj"], qwen4_family.gguf_files("UD-Q4_K_XL")["mmproj"])
             self.assertEqual(qwen4_family.gguf_remote(quant)["shard2"], qwen4_family.gguf_remote("UD-Q4_K_XL")["shard2"])
             self.assertNotEqual(qwen4_family.gguf_files(quant)["shard1"][0], qwen4_family.gguf_files("UD-Q4_K_XL")["shard1"][0])
-            self.assertEqual(setup.qwen4_gguf_urls("shard1", quant)[-1], f"https://huggingface.co/{qwen4_family.GGUF_REPO}/resolve/{qwen4_family.GGUF_REVISION}/{quant}/Qwen4-35B-A3B-{quant}-00001-of-00002.gguf")
+            self.assertEqual(setup.qwen4_gguf_urls("shard1", quant)[-1], f"https://huggingface.co/{qwen4_family.GGUF_REPO}/resolve/{qwen4_family.gguf_revision(quant)}/{quant}/Qwen4-35B-A3B-{quant}-00001-of-00002.gguf")
 
     def test_the_quant_table_has_every_pin_filled(self):
         self.assertEqual(qwen4_family.GGUF_BUILDS, ("UD-Q4_K_XL", "UD-IQ4_XS", "UD-IQ3_XXS", "UD-IQ3_S", "UD-Q5_K_XL", "UD-Q6_K_XL", "UD-Q8_K_XL"))

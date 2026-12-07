@@ -571,8 +571,23 @@ GGUF_BUILD = "UD-Q4_K_XL"                                     # the default GGUF
 GGUF_TITLE = "UD-Q4_K_XL (Unsloth GGUF)"
 ALL_BUILDS = BUILDS + GGUF_BUILDS
 GGUF_REPO = "unsloth/Qwen4-35B-A3B-GGUF"                   # public Hugging Face, never re-hosted
-GGUF_REVISION = "85a51187d937d87d799be9a10fa30732ee31432c"   # pinned by Q4-GGUF (2026-12-04); setup.py builds the file addresses from the repo, this revision and the path
-#: THE per-quant table (all three at the SAME revision, pinned by Q4-GGUF 2026-12-04).  Only shard 1 differs per quant: (local name, bytes, sha256 = the HF LFS oid, checked after the download).  `trunk_view` is the
+GGUF_REVISION = "85a51187d937d87d799be9a10fa30732ee31432c"   # pinned by Q4-GGUF (2026-12-04); setup.py builds the file addresses
+#:   from the repo, this revision and the path
+#: THE revision of ONE build: the pin above, unless a quant is pinned to another revision, which is
+#:   what GGUF_BUILD_REVISIONS holds.  UD-IQ3_S moved to 252c8a4e (2026-12-08: Unsloth re-exported
+#:   every quant's shard 1 on 2026-12-07, "Official Qwen4 MTP update", same size, and only the bytes
+#:   inside blk.40.* differ -- the header, all 911 tensor entries and the expert tables compared
+#:   equal over HTTP range reads, so nothing measured here moves and the trunk view does not have to
+#:   be rebuilt).  The revision is per build, not global: the files at 85a51187 stay fetched from
+#:   85a51187, where those bytes are what they always were.
+GGUF_BUILD_REVISIONS = {"UD-IQ3_S": "252c8a4e6592fd0e6e9a603f0230eb55eddcbe5c"}
+
+def gguf_revision(build: str | None = None) -> str:
+    """The revision to fetch one build's files from: its own pin when it has one, GGUF_REVISION otherwise."""
+    return GGUF_BUILD_REVISIONS.get(build if build in GGUF_QUANTS else GGUF_BUILD, GGUF_REVISION)
+#
+#: THE per-quant table (all of them at gguf_revision(): GGUF_REVISION unless the quant is pinned
+#:   to another revision above).  Only shard 1 differs per quant: (local name, bytes, sha256 = the HF LFS oid, checked after the download).  `trunk_view` is the
 #: size of the prepared trunk view (qwen4_split_gguf) and `pack` the iq_pack output, `extra_gb` the disk the install writes beyond the download (trunk view + pack + the drafter runtime), `vram_min_gib` the
 #: card that holds the trunk (below it the rest streams from RAM: a warning, never a block), `top1`/`kl` the golden probe against BF16.  trunk_view for UD-IQ4_XS is an ESTIMATE (not run); every other number was measured.
 GGUF_QUANTS = {
@@ -585,7 +600,7 @@ GGUF_QUANTS = {
     # UD-IQ3_S (added 2026-12-07): the middle of the small quants.  Its shard 2 is the SAME IQ4_NL PLE table as the default's (the HF LFS oids at the pinned revision match), so nothing new goes into GGUF_PLE_SHARDS.
     # top1 / kl are None until the golden probe runs; trunk_view and pack are the sizes the 2026-12-07 install wrote (6 GiB box), extra_gb = the files the install writes (the trunk view and the pack) plus about 2 GB of slack; the shard-1 download is on top of it.
     "UD-IQ3_S": {"title": "UD-IQ3_S (Unsloth GGUF)", "hint": "the middle of the small quants: 4.07 bits a weight (UD-IQ3_XXS: 3.83)", "top1": None, "kl": None, "vram_min_gib": 17.0, "extra_gb": 20.6, "trunk_view": 17_802_148_992, "pack": 819_743_042,
-                 "shard1": ("Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf", 18_288_935_008, "63ad2e3c3a7c34cc35d68f94e57a9de3b809831f869510fc2a31663874f21f74")},
+                 "shard1": ("Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf", 18_288_935_008, "f90fbe8b2910dab37fb5302320f68282c760370834011f3b914f07641f02380b")},
     # 0.2.27 (Q4-UD): the Q5 / Q6 / Q8 quants.  trunk_view and pack are the sizes the install wrote (5090 box, 2026-12-04); extra_gb = trunk view + pack + about 2 GB for the drafter runtime.  top1 / kl (None = not run yet), vram_min_gib: see the notes.  An MoE: the trunk that does not fit
     # the card streams from RAM / SSD, so vram_min_gib is only the "everything on the card" floor (a hint, never a block).  `ple` names the PLE table shard of the quant (GGUF_PLE_SHARDS: it is NOT the same file in every quant).
     "UD-Q5_K_XL": {"title": "UD-Q5_K_XL (Unsloth GGUF)", "hint": "higher quality", "top1": 0.9792, "kl": 0.0128, "vram_min_gib": 31.0, "extra_gb": 30.0, "trunk_view": 27_130_969_216, "pack": 819_744_320, "ple": "Q5_1",
